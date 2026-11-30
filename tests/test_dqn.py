@@ -220,3 +220,36 @@ def test_dqn_runs_with_real_agriwater_env() -> None:
     finally:
         env.close()
     assert losses and all(np.isfinite(x) for x in losses)
+
+
+def test_train_episodes_matches_step_by_step_pseudocode() -> None:
+    cfg = _small_config(batch_size=4, target_update_steps=3)
+    env_a = AgriWaterEnv(scenario="dry", max_days=8)
+    env_b = AgriWaterEnv(scenario="dry", max_days=8)
+    agent_a = DQNAgent(cfg, seed=19)
+    agent_b = DQNAgent(cfg, seed=19)
+    try:
+        hist = agent_a.train_episodes(env_a, episodes=3, seed=100)
+        rewards_b = []
+        for ep in range(3):
+            s, _ = env_b.reset(seed=100 + ep)
+            done = False
+            total = 0.0
+            while not done:
+                a = agent_b.select_action(s, training=True)
+                ns, r, term, trunc, _ = env_b.step(a)
+                agent_b.learn(s, a, r, ns, term, trunc)
+                s = ns
+                total += float(r)
+                done = term or trunc
+            agent_b.end_episode()
+            rewards_b.append(total)
+    finally:
+        env_a.close()
+        env_b.close()
+    assert len(hist) == 3
+    assert [row["total_reward"] for row in hist] == pytest.approx(rewards_b)
+    assert agent_a.update_steps == agent_b.update_steps
+    assert agent_a.epsilon == pytest.approx(agent_b.epsilon)
+    for k, v in agent_a._online_net.state_dict().items():
+        assert torch.equal(v, agent_b._online_net.state_dict()[k])
