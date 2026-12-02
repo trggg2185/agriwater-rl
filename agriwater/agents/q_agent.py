@@ -1,16 +1,28 @@
-"""Tabular Q-learning agent and domain-aligned state discretizer for AgriWaterEnv.
+"""Tabular Q-Learning (Off-Policy TD Control) for AgriWater-RL.
 
-State vector (7D, normalized to [0.0, 1.0]):
-  0 CROP_TYPE         -> 4 discrete bins {0, 1, 2, 3}
-  1 GROWTH_STAGE      -> 2 discrete bins ({0, 1, 3} -> 0, {2} -> 1)
-  2 SOIL_MOISTURE     -> 9 bins aligned with stress/ideal/waste/drainage bounds
-  3 TEMPERATURE       -> 3 bins (15-25, 25-35, 35-45 C)
-  4 RAIN_PROBABILITY  -> 3 bins (<0.35, 0.35-0.70, >=0.70)
-  5 RAIN_FORECAST_MM  -> 3 bins (<15, 15-30, >=30 mm)
-  6 LAST_IRRIGATION   -> 2 bins (<12.5 L, >=12.5 L)
+Implements Sutton & Barto (Section 6.5, p. 131) cleanly while preserving
+the AgriWater-RL BaseAgent, API, and checkpoint contracts:
 
-Total discrete states: 4 * 2 * 9 * 3 * 3 * 3 * 2 = 3,888
-Q-table entries:       3,888 * 6 = 23,328 float64 values
+    Algorithm parameters: step size alpha in (0, 1], small epsilon > 0
+    Initialize Q(s, a), for all s in S+, a in A(s), arbitrarily except Q(terminal, .) = 0
+    Loop for each episode:
+        Initialize S
+        Loop for each step of episode:
+            Choose A from S using policy derived from Q (e.g., epsilon-greedy)
+            Take action A, observe R, S'
+            Q(S, A) <- Q(S, A) + alpha * [R + gamma * max_a Q(S', a) - Q(S, A)]
+            S <- S'
+        until S is terminal
+
+State discretization (7D normalized observation -> 3,888 discrete states):
+    0 CROP_TYPE         -> 4 bins {0, 1, 2, 3}
+    1 GROWTH_STAGE      -> 2 bins ({0, 1, 3} -> 0, {2} -> 1)
+    2 SOIL_MOISTURE     -> 9 bins aligned with stress/ideal/waste/drainage bounds
+    3 TEMPERATURE       -> 3 bins (15-25, 25-35, 35-45 C)
+    4 RAIN_PROBABILITY  -> 3 bins (<0.35, 0.35-0.70, >=0.70)
+    5 RAIN_FORECAST_MM  -> 3 bins (<15, 15-30, >=30 mm)
+    6 LAST_IRRIGATION   -> 2 bins (<12.5 L, >=12.5 L)
+    Total: 4 * 2 * 9 * 3 * 3 * 3 * 2 = 3,888 states x 6 actions = 23,328 Q entries.
 """
 
 from __future__ import annotations
@@ -41,10 +53,15 @@ DEFAULT_RAIN_PROB_EDGES: tuple[float, ...] = (0.35, 0.70)
 DEFAULT_RAIN_MM_EDGES: tuple[float, ...] = (0.30, 0.60)
 DEFAULT_LAST_IRRIGATION_EDGES: tuple[float, ...] = (0.50,)
 
+# Representative operational slice for inspection/heatmap:
+# crop=1, stage in {0,1,3} (bin 0), hot/dry T in [35,45]C (bin 2),
+# low rain prob <0.35 (bin 0), low rain <15mm (bin 0), last_irr <12.5L (bin 0).
+DEFAULT_ACTIVE_SLICE_KEY: tuple[int, int, int, int, int, int] = (1, 0, 2, 0, 0, 0)
+
 
 @dataclass(frozen=True)
 class StateDiscretizer:
-    """Discretizes normalized 7D AgriWater observations into a 7-tuple index."""
+    """Discretizes normalized 7D AgriWater observations into a 7-tuple Q-table index."""
 
     moisture_edges: tuple[float, ...] = DEFAULT_MOISTURE_EDGES
     temperature_edges: tuple[float, ...] = DEFAULT_TEMPERATURE_EDGES
@@ -84,7 +101,7 @@ class StateDiscretizer:
 
     @property
     def num_states(self) -> int:
-        """Total number of discrete states."""
+        """Total number of discrete states (3,888 by default)."""
         return int(np.prod(self.shape))
 
     def discretize(self, state: np.ndarray) -> tuple[int, int, int, int, int, int, int]:
@@ -100,7 +117,6 @@ class StateDiscretizer:
         stage_code = int(np.clip(decode_code(float(s[GROWTH_STAGE])), 0, 3))
         stage_bin = 1 if stage_code == 2 else 0
 
-        # Compare in float32 to match reward.py / agriwater_env.py threshold semantics.
         moisture_bin = int(np.searchsorted(self._moisture_f32, s[SOIL_MOISTURE], side="right"))
         temp_bin = int(np.searchsorted(self._temperature_f32, s[TEMPERATURE], side="right"))
         rain_prob_bin = int(np.searchsorted(self._rain_prob_f32, s[RAIN_PROBABILITY], side="right"))
@@ -116,6 +132,10 @@ class StateDiscretizer:
             rain_mm_bin,
             last_irr_bin,
         )
+
+    def flat_index(self, state: np.ndarray) -> int:
+        """Return a flat integer state index in [0, num_states - 1]."""
+        return int(np.ravel_multi_index(self.discretize(state), self.shape))
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize bin configuration to JSON-compatible dictionary."""
@@ -144,16 +164,21 @@ class StateDiscretizer:
 
 
 class QLearningAgent(BaseAgent):
-    """Tabular Q-learning agent with epsilon-greedy exploration and random tie-breaking."""
+    """Off-policy TD(0) Tabular Q-learning agent (Sutton & Barto, Section 6.5).
+
+    Defaults to fixed small epsilon = 0.1 (epsilon_decay = 1.0) matching
+    Sutton & Barto pseudocode verbatim, while supporting optional exponential
+    epsilon decay for backward compatibility.
+    """
 
     def __init__(
         self,
         n_actions: int = 6,
         alpha: float = 0.1,
         gamma: float = 0.99,
-        epsilon_start: float = 1.0,
+        epsilon_start: float = 0.1,
         epsilon_end: float = 0.05,
-        epsilon_decay: float = 0.9997,
+        epsilon_decay: float = 1.0,
         discretizer: StateDiscretizer | None = None,
         seed: int | None = None,
     ) -> None:
@@ -163,8 +188,10 @@ class QLearningAgent(BaseAgent):
             raise ValueError("alpha must be in (0, 1]")
         if not 0.0 <= gamma <= 1.0:
             raise ValueError("gamma must be in [0, 1]")
-        if not 0.0 <= epsilon_end <= epsilon_start <= 1.0:
-            raise ValueError("epsilon bounds must satisfy 0 <= epsilon_end <= epsilon_start <= 1")
+        if not 0.0 <= epsilon_start <= 1.0 or not 0.0 <= epsilon_end <= 1.0:
+            raise ValueError("epsilon bounds must lie in [0, 1]")
+        if epsilon_decay < 1.0 and epsilon_end > epsilon_start:
+            raise ValueError("epsilon_end must be <= epsilon_start when decaying")
         if not 0.0 < epsilon_decay <= 1.0:
             raise ValueError("epsilon_decay must be in (0, 1]")
 
@@ -172,28 +199,42 @@ class QLearningAgent(BaseAgent):
         self.alpha = float(alpha)
         self.gamma = float(gamma)
         self.epsilon_start = float(epsilon_start)
-        self.epsilon_end = float(epsilon_end)
+        self.epsilon_end = (
+            float(min(epsilon_start, epsilon_end)) if epsilon_decay == 1.0 else float(epsilon_end)
+        )
         self.epsilon_decay = float(epsilon_decay)
         self.epsilon = float(epsilon_start)
         self.discretizer = discretizer if discretizer is not None else StateDiscretizer()
         self.rng = np.random.default_rng(seed)
+
+        # Initialize Q(s, a) = 0 for all s in S+, a in A(s); Q(terminal, .) = 0.
         self.q_table = np.zeros((*self.discretizer.shape, self.n_actions), dtype=np.float64)
+        self.visit_counts = np.zeros((*self.discretizer.shape, self.n_actions), dtype=np.int64)
+
+    @property
+    def Q(self) -> np.ndarray:  # noqa: N802 - matches Sutton & Barto notation
+        """Alias for q_table matching Sutton & Barto pseudocode symbol `Q`."""
+        return self.q_table
 
     def select_action(self, state: np.ndarray, training: bool = False) -> int:
-        """Choose an action index in 0..5 using epsilon-greedy with random tie-breaking.
+        """Choose A from S using epsilon-greedy with random tie-breaking.
 
-        When training=False, acts strictly greedily (equivalent to epsilon=0).
+        When training=False, acts strictly greedily (epsilon = 0).
         """
         if training and self.rng.random() < self.epsilon:
             return int(self.rng.integers(0, self.n_actions))
 
-        state_idx = self.discretizer.discretize(state)
-        q_values = self.q_table[state_idx]
+        S = self.discretizer.discretize(state)
+        q_values = self.Q[S]
         max_q = float(np.max(q_values))
         best_actions = np.flatnonzero(np.isclose(q_values, max_q, rtol=0.0, atol=1e-12))
         if best_actions.size == 1:
             return int(best_actions[0])
         return int(self.rng.choice(best_actions))
+
+    def act(self, state: np.ndarray, training: bool = False) -> int:
+        """Alias of select_action() preserving convenient policy invocation."""
+        return self.select_action(state, training=training)
 
     def update(
         self,
@@ -204,33 +245,86 @@ class QLearningAgent(BaseAgent):
         terminated: bool,
         truncated: bool = False,
     ) -> float:
-        """Apply one Q-learning TD update, distinguishing terminated from truncated.
+        """Off-policy TD(0) update (Sutton & Barto, Section 6.5):
 
-        - terminated=True  (biological death): no bootstrap, target = reward.
-        - terminated=False, including time limits: bootstrap with gamma * max_a' Q(s', a').
+            Q(S, A) <- Q(S, A) + alpha * [R + gamma * max_a Q(S', a) - Q(S, A)]
+
+        - terminated=True  (biological death): Q(terminal, .) = 0 -> target = R.
+        - terminated=False (normal step OR time-limit truncated=True): bootstrap max_a Q(S', a).
         """
-        _ = truncated  # Only biological termination cuts off bootstrapping.
-        s_idx = self.discretizer.discretize(state)
-        action_int = int(action)
-        current_q = float(self.q_table[s_idx][action_int])
+        _ = truncated  # Time-limit truncation does NOT zero out future value.
+        S = self.discretizer.discretize(state)
+        A = int(action)
+        R = float(reward)
 
         if terminated:
-            td_target = float(reward)
+            td_target = R
         else:
-            ns_idx = self.discretizer.discretize(next_state)
-            td_target = float(reward) + self.gamma * float(np.max(self.q_table[ns_idx]))
+            S_prime = self.discretizer.discretize(next_state)
+            td_target = R + self.gamma * float(np.max(self.Q[S_prime]))
 
-        td_error = td_target - current_q
-        self.q_table[s_idx][action_int] = current_q + self.alpha * td_error
+        td_error = td_target - float(self.Q[S][A])
+        self.Q[S][A] = float(self.Q[S][A]) + self.alpha * td_error
+        self.visit_counts[S][A] += 1
         return float(td_error)
 
     def decay_epsilon(self) -> float:
-        """Exponentially decay epsilon at the end of an episode."""
-        self.epsilon = max(self.epsilon_end, self.epsilon * self.epsilon_decay)
+        """Decay epsilon at episode end (no-op when epsilon_decay == 1.0)."""
+        if self.epsilon_decay < 1.0:
+            self.epsilon = max(self.epsilon_end, self.epsilon * self.epsilon_decay)
         return self.epsilon
 
+    def get_active_slice(
+        self,
+        slice_key: tuple[int, int, int, int, int, int] = DEFAULT_ACTIVE_SLICE_KEY,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Extract a 2D (9 moisture bins x 6 actions) Q-value & visit slice."""
+        crop_b, stage_b, temp_b, rp_b, rm_b, li_b = slice_key
+        q_slice = self.Q[crop_b, stage_b, :, temp_b, rp_b, rm_b, li_b, :]
+        v_slice = self.visit_counts[crop_b, stage_b, :, temp_b, rp_b, rm_b, li_b, :]
+        return q_slice, v_slice
+
+    def state_coverage(
+        self,
+        slice_key: tuple[int, int, int, int, int, int] = DEFAULT_ACTIVE_SLICE_KEY,
+    ) -> dict[str, Any]:
+        """Compute coverage statistics across all 3,888 states and the active slice."""
+        total_states = self.discretizer.num_states
+        total_cells = int(self.Q.size)
+
+        has_visits = bool(np.any(self.visit_counts > 0))
+        cell_visited_mask = (self.visit_counts > 0) if has_visits else (self.Q != 0.0)
+        state_visited_mask = np.any(cell_visited_mask, axis=-1)
+
+        visited_states = int(np.sum(state_visited_mask))
+        visited_cells = int(np.sum(cell_visited_mask))
+        nonzero_cells = int(np.sum(self.Q != 0.0))
+
+        active_state_cells_total = visited_states * self.n_actions
+        active_state_cell_pct = (
+            100.0 * visited_cells / active_state_cells_total if active_state_cells_total > 0 else 0.0
+        )
+
+        q_slice, v_slice = self.get_active_slice(slice_key)
+        slice_mask = (v_slice > 0) if has_visits else (q_slice != 0.0)
+
+        return {
+            "total_states": total_states,
+            "total_cells": total_cells,
+            "visited_states": visited_states,
+            "visited_states_pct": round(100.0 * visited_states / total_states, 2),
+            "visited_cells": visited_cells,
+            "visited_cells_pct": round(100.0 * visited_cells / total_cells, 2),
+            "nonzero_cells": nonzero_cells,
+            "nonzero_cells_pct": round(100.0 * nonzero_cells / total_cells, 2),
+            "active_states_cell_coverage_pct": round(active_state_cell_pct, 2),
+            "active_slice_key": list(slice_key),
+            "active_slice_visited_pct": round(100.0 * float(np.mean(slice_mask)), 2),
+            "active_slice_nonzero_pct": round(100.0 * float(np.mean(q_slice != 0.0)), 2),
+        }
+
     def save(self, path: str | Path, metadata: dict[str, Any] | None = None) -> Path:
-        """Persist Q-table, discretizer edges, and hyperparameters into a compressed .npz file."""
+        """Persist Q-table, visit counts, discretizer edges, and hyperparameters to .npz."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         payload = {
@@ -247,6 +341,7 @@ class QLearningAgent(BaseAgent):
         np.savez_compressed(
             target,
             q_table=self.q_table,
+            visit_counts=self.visit_counts,
             config_json=np.array(json.dumps(payload), dtype=np.str_),
         )
         return target
@@ -259,6 +354,11 @@ class QLearningAgent(BaseAgent):
             raise FileNotFoundError(f"Q-table checkpoint not found: {source}")
         with np.load(source, allow_pickle=False) as data:
             q_table = np.array(data["q_table"], dtype=np.float64)
+            visit_counts = (
+                np.array(data["visit_counts"], dtype=np.int64)
+                if "visit_counts" in data
+                else np.zeros_like(q_table, dtype=np.int64)
+            )
             config = json.loads(str(data["config_json"].item()))
 
         discretizer = StateDiscretizer.from_dict(config["discretizer"])
@@ -279,5 +379,6 @@ class QLearningAgent(BaseAgent):
             seed=seed,
         )
         agent.q_table = q_table
+        agent.visit_counts = visit_counts
         agent.epsilon = 0.0
         return agent
