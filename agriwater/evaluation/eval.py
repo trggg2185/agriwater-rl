@@ -68,6 +68,8 @@ def _run_episode(
 def evaluate_policies(
     *,
     model_path: str | Path = DEFAULT_MODEL_PATH,
+    model_label: str = "Q-Learning",
+    extra_models: list[tuple[str, str | Path]] | None = None,
     episodes: int = 100,
     seed: int = 1000,
     csv_out: str | Path = DEFAULT_CSV_OUT,
@@ -79,6 +81,12 @@ def evaluate_policies(
     q_agent.epsilon = 0.0  # Explicitly enforce greedy evaluation (epsilon = 0).
     coverage = q_agent.state_coverage()
 
+    loaded_extras: list[tuple[str, QLearningAgent]] = []
+    for label, extra_path in extra_models or []:
+        extra_agent = QLearningAgent.load(extra_path, seed=seed)
+        extra_agent.epsilon = 0.0
+        loaded_extras.append((label, extra_agent))
+
     summary_rows: list[dict[str, Any]] = []
 
     for scenario in SCENARIOS:
@@ -87,10 +95,12 @@ def evaluate_policies(
         random_rng = np.random.default_rng(seed + sum(ord(c) for c in scenario))
 
         policies: dict[str, Callable[[np.ndarray], int]] = {
-            "Q-Learning": lambda obs: q_agent.select_action(obs, training=False),
-            "Baseline": runtime.baseline_action,
-            "Random": lambda _obs: int(random_rng.integers(0, 6)),
+            model_label: lambda obs, ag=q_agent: ag.select_action(obs, training=False),
         }
+        for label, extra_agent in loaded_extras:
+            policies[label] = lambda obs, ag=extra_agent: ag.select_action(obs, training=False)
+        policies["Baseline"] = runtime.baseline_action
+        policies["Random"] = lambda _obs: int(random_rng.integers(0, 6))
 
         per_policy_runs: dict[str, list[dict[str, Any]]] = {name: [] for name in policies}
 
@@ -187,12 +197,16 @@ def _plot_comparison(rows: list[dict[str, Any]], output_path: str | Path) -> Pat
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    policies = ["Q-Learning", "Baseline", "Random"]
-    colors = {"Q-Learning": "#1b7837", "Baseline": "#2166ac", "Random": "#b2182b"}
+    policy_order: list[str] = []
+    for row in rows:
+        if row["policy"] not in policy_order:
+            policy_order.append(row["policy"])
+    palette = ["#1b7837", "#762a83", "#2166ac", "#b2182b"]
+    colors = {p: palette[i % len(palette)] for i, p in enumerate(policy_order)}
     x = np.arange(len(SCENARIOS))
-    width = 0.25
+    width = 0.78 / max(1, len(policy_order))
 
-    fig, axes = plt.subplots(1, 3, figsize=(14, 4.8))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5.0))
     metrics = [
         ("mean_reward", "Mean Episode Reward", None),
         ("survival_rate_pct", "Survival Rate (%)", (0, 108)),
@@ -200,13 +214,14 @@ def _plot_comparison(rows: list[dict[str, Any]], output_path: str | Path) -> Pat
     ]
 
     for ax, (key, title, ylim) in zip(axes, metrics):
-        for offset_idx, policy in enumerate(policies):
+        center = (len(policy_order) - 1) / 2.0
+        for offset_idx, policy in enumerate(policy_order):
             vals = [
                 next(r[key] for r in rows if r["scenario"] == sc and r["policy"] == policy)
                 for sc in SCENARIOS
             ]
             bars = ax.bar(
-                x + (offset_idx - 1) * width, vals, width, label=policy, color=colors[policy]
+                x + (offset_idx - center) * width, vals, width, label=policy, color=colors[policy]
             )
             for bar, v in zip(bars, vals):
                 va = "bottom" if v >= 0 else "top"
@@ -234,8 +249,9 @@ def _plot_comparison(rows: list[dict[str, Any]], output_path: str | Path) -> Pat
 
 
 def _print_table(rows: list[dict[str, Any]]) -> None:
+    policy_w = max(10, max(len(r["policy"]) for r in rows))
     header = (
-        f"{'Scenario':<8} | {'Policy':<10} | {'Reward (Mean ± Std)':>21} | "
+        f"{'Scenario':<8} | {'Policy':<{policy_w}} | {'Reward (Mean ± Std)':>21} | "
         f"{'ΔBase':>8} | {'Surv%':>6} | {'Ideal%':>6} | {'Stress':>6} | {'Water(L)':>8}"
     )
     print("\n" + header)
@@ -244,7 +260,7 @@ def _print_table(rows: list[dict[str, Any]]) -> None:
         rew = f"{r['mean_reward']:8.2f} ± {r['std_reward']:6.2f}"
         delta = f"{r['delta_reward_vs_baseline']:+8.2f}"
         print(
-            f"{r['scenario']:<8} | {r['policy']:<10} | {rew:>21} | "
+            f"{r['scenario']:<8} | {r['policy']:<{policy_w}} | {rew:>21} | "
             f"{delta:>8} | {r['survival_rate_pct']:5.1f}% | {r['ideal_moisture_pct']:5.1f}% | "
             f"{r['mean_stress_days']:6.2f} | {r['mean_water_liters']:8.1f}"
         )
@@ -255,6 +271,15 @@ def build_parser() -> argparse.ArgumentParser:
         description="Compare trained Q-Learning (ε=0) vs Baseline and Random policies."
     )
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL_PATH)
+    parser.add_argument("--model-label", type=str, default="Q-Learning")
+    parser.add_argument(
+        "--extra-model",
+        nargs=2,
+        action="append",
+        metavar=("LABEL", "PATH"),
+        default=[],
+        help="Optional additional Q-table checkpoint to compare side by side.",
+    )
     parser.add_argument("--episodes", type=int, default=100)
     parser.add_argument("--seed", type=int, default=1000)
     parser.add_argument("--csv-out", type=Path, default=DEFAULT_CSV_OUT)
@@ -266,6 +291,8 @@ def main() -> None:
     args = build_parser().parse_args()
     evaluate_policies(
         model_path=args.model,
+        model_label=args.model_label,
+        extra_models=args.extra_model,
         episodes=args.episodes,
         seed=args.seed,
         csv_out=args.csv_out,
