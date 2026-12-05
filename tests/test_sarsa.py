@@ -83,3 +83,25 @@ def test_train_sarsa_respects_timestep_budget() -> None:
         verbose=False,
     )
     assert sum(r["steps"] for r in records) == 75
+
+
+def test_dashboard_training_config_decays_epsilon() -> None:
+    """Dashboard gửi ε ban đầu = 1; nếu ε không giảm, SARSA chỉ học chính sách ngẫu nhiên."""
+    from agriwater.config import load_config
+
+    cfg = load_config("training")["sarsa"]
+    assert cfg["epsilon_decay"] < 1.0
+    assert cfg["epsilon_end"] < 0.5
+    agent, _ = train_sarsa(
+        scenario="dry",
+        total_timesteps=600,
+        epsilon_start=1.0,
+        epsilon_end=cfg["epsilon_end"],
+        epsilon_decay=cfg["epsilon_decay"],
+        seed=3,
+        model_out=None,
+        log_out=None,
+        plot_out=None,
+        verbose=False,
+    )
+    assert agent.epsilon < 1.0
