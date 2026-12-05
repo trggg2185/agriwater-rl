@@ -111,7 +111,7 @@ class SessionRequest(BaseModel):
     scenario: Literal["dry", "stormy", "random"] = "dry"
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
     crop: int = Field(default=0, ge=0, le=3)
-    policy: Literal["baseline", "q_learning", "dqn"] = "baseline"
+    policy: Literal["baseline", "q_learning", "sarsa", "dqn"] = "baseline"
     #: Ngày đầu tiên trôi qua ngay khi mở ván, để giao diện luôn có dữ liệu để vẽ.
     initial_action: int | None = Field(default=None, ge=0, le=5)
     start_day: int = Field(default=1, ge=1)

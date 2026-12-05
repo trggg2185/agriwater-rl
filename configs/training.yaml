@@ -8,6 +8,14 @@ q_learning:
   epsilon_end: 0.05
   epsilon_decay: 0.995
   state_bins: null # can thong nhat cach roi rac hoa
+# SARSA (Sutton & Barto 6.4): dung chung bo roi rac hoa 3.888 trang thai voi Q-learning.
+sarsa:
+  episodes: 5000
+  gamma: 0.99
+  learning_rate: 0.1
+  epsilon_start: 0.1
+  epsilon_end: 0.1
+  epsilon_decay: 1.0
 dqn:
   episodes: 1000
   gamma: 0.99

@@ -15,7 +15,8 @@ hỗ trợ quyết định tưới tiêu để tiết kiệm nước và duy tr�
 Đây là **bộ khung khởi tạo**, chưa phải hệ thống tưới tiêu có thể sử dụng thực tế.
 
 Các thành phần gồm môi trường Gymnasium, FastAPI, dashboard Canvas 2D,
-dashboard minh họa Streamlit, Rule-based Baseline, Tabular Q-Learning và DQN.
+dashboard minh họa Streamlit, Rule-based Baseline, Tabular Q-Learning, Tabular SARSA
+([SARSA](docs/SARSA.md)) và DQN.
 Công nghệ: Python **3.13**, NumPy, Gymnasium, PyTorch (CPU), Pandas, Matplotlib,
 Streamlit, PyYAML, Pytest, Ruff và Git/GitHub. Python 3.13 thay thế yêu cầu 3.12
 trong Prompt.md theo lựa chọn của người dùng; Prompt.md được giữ nguyên.

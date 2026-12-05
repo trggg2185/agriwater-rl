@@ -267,7 +267,7 @@ export function Training({ profile, store, addRun, refreshPolicies, navigate }) 
         <label>Thuật toán<select value={algorithm} disabled={busy} onChange={(event) => {
           setAlgorithm(event.target.value);
           setLearningRate(event.target.value === 'dqn' ? '0.001' : '0.1');
-        }}><option value="q_learning">Q-Learning</option><option value="dqn">DQN</option></select></label>
+        }}><option value="q_learning">Q-Learning</option><option value="sarsa">SARSA</option><option value="dqn">DQN</option></select></label>
         <label>Số bước huấn luyện (Total Timesteps)<input name="totalTimesteps" type="number" min="1" max="450000" step="1" defaultValue="30000" required disabled={busy} /></label>
       </div>
       <details className="study-details" onInvalid={(event) => { event.currentTarget.open = true; }}><summary>Thông số học và nhập nhật ký</summary>
