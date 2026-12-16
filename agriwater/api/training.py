@@ -22,7 +22,7 @@ _LOCK = Lock()
 
 
 class TrainingRequest(BaseModel):
-    algorithm: Literal["q_learning", "dqn"]
+    algorithm: Literal["q_learning", "sarsa", "dqn"]
     scenario: Literal["dry", "stormy", "random", "mixed"] = "mixed"
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
     total_timesteps: int = Field(ge=1, le=450000)
@@ -77,6 +77,25 @@ def _train(job: TrainingJob, checkpoint: Path) -> None:
         from agriwater.training.q_learning import train_q_learning
 
         train_q_learning(
+            scenario=request.scenario,
+            total_timesteps=request.total_timesteps,
+            alpha=request.learning_rate,
+            gamma=request.gamma,
+            epsilon_start=request.epsilon_start,
+            epsilon_end=epsilon_end,
+            epsilon_decay=config["epsilon_decay"],
+            seed=request.seed,
+            model_out=checkpoint,
+            log_out=None,
+            plot_out=None,
+            verbose=False,
+            on_episode=job.record,
+        )
+        return
+    if request.algorithm == "sarsa":
+        from agriwater.training.sarsa import train_sarsa
+
+        train_sarsa(
             scenario=request.scenario,
             total_timesteps=request.total_timesteps,
             alpha=request.learning_rate,

@@ -3,6 +3,7 @@ import { EPISODE_SCHEMA, normalizeEpisode } from './replay.js';
 export const STRATEGIES = {
   baseline: 'Rule-based Baseline',
   q_learning: 'Q-Learning',
+  sarsa: 'SARSA',
   dqn: 'DQN',
 };
 
@@ -136,7 +137,7 @@ export function importRun(raw) {
   if (raw?.schema !== EPISODE_SCHEMA || !Object.hasOwn(STRATEGIES, algorithm)
     || !Number.isInteger(raw.seed) || !Number.isInteger(raw.crop) || typeof raw.scenario !== 'string'
     || !Array.isArray(raw.series) || !raw.series.length) {
-    throw new Error('Cần tệp episode của Baseline, Q-Learning hoặc DQN theo schema agriwater.episode/1.');
+    throw new Error('Cần tệp episode của Baseline, Q-Learning, SARSA hoặc DQN theo schema agriwater.episode/1.');
   }
   const keyFields = ['previousMoisture', 'moisture', 'waterLiters', 'reward', 'stage', 'lastIrrigation', ...conditions];
   if (!raw.series.every((day, index) => day?.day === index + 1 && keyFields.every((key) => Number.isFinite(day[key])))) {

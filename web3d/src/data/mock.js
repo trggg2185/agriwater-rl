@@ -33,6 +33,7 @@ export const META = {
     { key: 'fixed', label: 'Cố định 0–5 L', available: true },
     { key: 'baseline', label: 'Baseline', available: false, reason: 'chưa triển khai' },
     { key: 'q_learning', label: 'Q-Learning', available: false, reason: 'chưa triển khai' },
+    { key: 'sarsa', label: 'SARSA', available: false, reason: 'chưa huấn luyện' },
     { key: 'dqn', label: 'DQN', available: false, reason: 'chưa triển khai' },
   ],
   stepLabel: '1 step = 1 ngày',

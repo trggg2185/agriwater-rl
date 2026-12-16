@@ -278,6 +278,7 @@ def test_random_weather_uses_seed_and_updates_each_next_day() -> None:
     ("algorithm", "path_attr", "filename"),
     [
         ("q_learning", "DEFAULT_Q_TABLE_PATH", "q_table.npz"),
+        ("sarsa", "DEFAULT_SARSA_PATH", "sarsa_q_table.npz"),
         ("dqn", "DEFAULT_DQN_PATH", "dqn_best.pt"),
     ],
 )
