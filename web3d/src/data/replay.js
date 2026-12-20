@@ -6,7 +6,7 @@
  * tải JSON đó và chuẩn hoá về đúng hình dạng `series` mà `scene/` + `ui/`
  * đang đọc, để phần còn lại của app không phải biết dữ liệu đến từ đâu.
  *
- * Không tính lại công thức ở đây: mọi con số (độ ẩm, điểm, 5 thành phần) là
+ * Không tính lại công thức ở đây: mọi con số (độ ẩm, điểm, 6 thành phần) là
  * của `agriwater/environment` + `agriwater/agents/reward.py`. Nếu file thiếu
  * hoặc sai schema thì ném lỗi để `main.js` quay về mock, chứ không đoán số.
  */

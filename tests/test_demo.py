@@ -16,7 +16,7 @@ from agriwater.environment.demo import (
     write_csv,
 )
 
-REWARD_KEYS = [column for column in RECORD_COLUMNS if column.startswith("R_")]
+REWARD_KEYS = RECORD_COLUMNS[-6:]
 
 
 def install_fake_env(

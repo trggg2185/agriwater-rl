@@ -22,6 +22,7 @@ def calculate_metrics(
     stress_days = float(sum(1 for row in transitions if row["is_stressed"]))
     overwater_days = float(sum(1 for row in transitions if float(row["R_waste"]) < 0.0))
     rain_waste_days = float(sum(1 for row in transitions if float(row["R_rain"]) < 0.0))
+    delay_days = float(sum(1 for row in transitions if float(row["R_delay"]) < 0.0))
     last = transitions[-1]
 
     metrics: dict[str, float] = {
@@ -33,6 +34,7 @@ def calculate_metrics(
         "stress_days": stress_days,
         "overwater_days": overwater_days,
         "rain_waste_days": rain_waste_days,
+        "delay_days": delay_days,
         "terminated": 1.0 if last["terminated"] else 0.0,
         "truncated": 1.0 if last["truncated"] else 0.0,
     }

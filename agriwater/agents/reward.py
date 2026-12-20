@@ -1,4 +1,4 @@
-"""Single reward entry point; see docs/DESIGN_CONTRACT.md for all five terms."""
+"""Single reward entry point; see docs/DESIGN_CONTRACT.md for all six terms."""
 
 import math
 from dataclasses import dataclass
@@ -11,6 +11,8 @@ from agriwater.environment.observation import (
     CODE_COUNT,
     CROP_TYPE,
     GROWTH_STAGE,
+    IRRIGATION_MAX_LITERS,
+    LAST_IRRIGATION,
     OBSERVATION_SIZE,
     RAIN_FORECAST_MAX_MM,
     RAIN_FORECAST_MM,
@@ -30,9 +32,11 @@ class _RewardSettings:
     water_per_action: float
     waste_per_action: float
     rain_per_action: float
+    delay_per_action: float
     waste_moisture: np.float32
     rain_probability: np.float32
     rain_forecast_mm: np.float32
+    previous_irrigation_liters: np.float32
     ideal_default: tuple[np.float32, np.float32]
     ideal_stage_2: tuple[np.float32, np.float32]
     stress_low: np.float32
@@ -87,8 +91,11 @@ def _reward_settings(config: dict[str, Any] | None = None) -> _RewardSettings:
         np.float32(_number(reward, "rain_probability", "reward")), "reward.rain_probability"
     )
     rain_forecast_mm = np.float32(_number(reward, "rain_forecast_mm", "reward"))
+    previous_irrigation_liters = np.float32(_number(reward, "previous_irrigation_liters", "reward"))
     if not 0 <= rain_forecast_mm <= 50:
         raise ValueError("reward.rain_forecast_mm must lie in [0, 50]")
+    if not 0 <= previous_irrigation_liters <= 25:
+        raise ValueError("reward.previous_irrigation_liters must lie in [0, 25]")
 
     ideal_default = _bounds(moisture, "ideal_default", "moisture")
     ideal_stage_2 = _bounds(moisture, "ideal_stage_2", "moisture")
@@ -100,9 +107,11 @@ def _reward_settings(config: dict[str, Any] | None = None) -> _RewardSettings:
         water_per_action=_number(reward, "water_per_action", "reward"),
         waste_per_action=_number(reward, "waste_per_action", "reward"),
         rain_per_action=_number(reward, "rain_per_action", "reward"),
+        delay_per_action=_number(reward, "delay_per_action", "reward"),
         waste_moisture=waste_moisture,
         rain_probability=rain_probability,
         rain_forecast_mm=rain_forecast_mm,
+        previous_irrigation_liters=previous_irrigation_liters,
         ideal_default=ideal_default,
         ideal_stage_2=ideal_stage_2,
         stress_low=stress_low,
@@ -145,6 +154,11 @@ def _rain_forecast_mm(observation: np.ndarray) -> np.float32:
     return np.float32(observation[RAIN_FORECAST_MM]) * np.float32(RAIN_FORECAST_MAX_MM)
 
 
+def _previous_irrigation_liters(observation: np.ndarray) -> np.float32:
+    """Chiều 6 (0–1) → lít, cùng lý do float32 như trên."""
+    return np.float32(observation[LAST_IRRIGATION]) * np.float32(IRRIGATION_MAX_LITERS)
+
+
 def calculate_reward(
     state: np.ndarray,
     action: int,
@@ -152,11 +166,12 @@ def calculate_reward(
     *,
     config: dict[str, Any] | None = None,
 ) -> tuple[float, dict[str, float]]:
-    """c) Reward đa mục tiêu: R = R_health + R_stress + R_water + R_waste + R_rain.
+    """c) Reward đa mục tiêu: R = R_health + R_stress + R_water + R_waste + R_rain + R_delay.
 
     R_health và R_stress đánh giá độ ẩm cuối ngày trong ``next_state``.
-    R_water tính chi phí theo mức tưới. R_waste và R_rain phạt tưới khi đất đã
-    ẩm hoặc khi dự báo mưa lớn. Hai khoản phạt này dùng ``state`` tại thời điểm ra quyết định.
+    R_water tính chi phí theo mức tưới. R_waste, R_rain và R_delay phạt
+    tưới khi đất đã ẩm, khi dự báo mưa lớn hoặc khi ngày trước đã tưới nhiều.
+    Ba khoản phạt này dùng ``state`` để phản ánh dữ liệu có lúc ra quyết định.
     Hệ số đọc từ YAML và các ngưỡng được so sánh bằng float32.
     """
     settings = _reward_settings(config)
@@ -183,6 +198,7 @@ def calculate_reward(
     water = settings.water_per_action * action_index
     waste = 0.0
     rain = 0.0
+    delay = 0.0
     if action_index > 0:
         # c/R_waste: Phạt tưới khi đất trước hành động đã đủ ẩm.
         if current[SOIL_MOISTURE] >= settings.waste_moisture:
@@ -193,6 +209,9 @@ def calculate_reward(
             and _rain_forecast_mm(current) >= settings.rain_forecast_mm
         ):
             rain = settings.rain_per_action * action_index
+        # c/R_delay: Phạt tưới tiếp sau khi lượng tưới ngày trước đạt ngưỡng.
+        if _previous_irrigation_liters(current) >= settings.previous_irrigation_liters:
+            delay = settings.delay_per_action * action_index
 
     parts = {
         "R_health": float(health),
@@ -200,6 +219,7 @@ def calculate_reward(
         "R_water": float(water),
         "R_waste": float(waste),
         "R_rain": float(rain),
+        "R_delay": float(delay),
     }
-    # c) Cộng năm thành phần thành một điểm học; trả từng khoản để đối chiếu.
+    # c) Cộng sáu thành phần thành một điểm học; trả từng khoản để đối chiếu.
     return float(sum(parts.values())), parts

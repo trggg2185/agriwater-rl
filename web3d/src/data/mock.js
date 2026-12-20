@@ -64,13 +64,14 @@ function idealFor(stage) {
  * Ước lượng reward CHỈ để hiển thị mock.
  * Bản thật nằm ở agriwater/agents/reward.py và được backend trả về ở giai đoạn 3.
  */
-function mockReward({ moisture, nextMoisture, action, stage, rainProbability, rainForecastMm }) {
-  const parts = { R_health: 0, R_stress: 0, R_water: -2 * action, R_waste: 0, R_rain: 0 };
+function mockReward({ moisture, nextMoisture, action, stage, rainProbability, rainForecastMm, lastIrrigation }) {
+  const parts = { R_health: 0, R_stress: 0, R_water: -2 * action, R_waste: 0, R_rain: 0, R_delay: 0 };
   const [low, high] = idealFor(stage);
   if (nextMoisture >= low && nextMoisture <= high) parts.R_health = 10;
   if (nextMoisture < 0.2 || nextMoisture > 0.85) parts.R_stress = -100;
   if (action > 0 && moisture >= 0.6) parts.R_waste = -10 * action;
   if (action > 0 && rainProbability >= 0.7 && rainForecastMm >= 15) parts.R_rain = -5 * action;
+  if (action > 0 && lastIrrigation >= 12.5) parts.R_delay = -8 * action;
   return parts;
 }
 
@@ -91,7 +92,8 @@ export function createMockSession({ scenario = 'dry', seed = 42, crop = 0 } = {}
     const rainForecastMm = dry ? rng() * 4 : stormy ? 8 + rng() * 30 : rng() * 34;
     const actualRainMm = rng() < rainProbability ? rainForecastMm : 0;
 
-    // Policy mock: cho bơm nghỉ sau ngày tưới nhiều nếu đất còn đủ ẩm.
+    // Policy mock: giữ ẩm quanh vùng lý tưởng nhưng CÓ NGÀY NGHỈ — tưới dồn
+    // dập mỗi ngày là hành vi bị R_delay/R_waste phạt, không phải chính sách tốt.
     let action;
     if (moisture < 0.3) action = 4;
     else if (moisture < 0.38) action = 3;
@@ -110,17 +112,17 @@ export function createMockSession({ scenario = 'dry', seed = 42, crop = 0 } = {}
     drainage += Math.max(0, remaining - drainage - SOIL_CAPACITY);
     const nextMoisture = Math.min(1, Math.max(0, (remaining - drainage) / SOIL_CAPACITY));
 
-    const nextStage = stageOf(day + 1);
     const parts = mockReward({
       moisture,
       nextMoisture,
       action,
-      stage: nextStage,
+      stage,
       rainProbability,
       rainForecastMm,
+      lastIrrigation,
     });
     const reward = Object.values(parts).reduce((total, value) => total + value, 0);
-    const [idealLow, idealHigh] = idealFor(nextStage);
+    const [idealLow, idealHigh] = idealFor(stageOf(day + 1));
 
     series.push({
       day,

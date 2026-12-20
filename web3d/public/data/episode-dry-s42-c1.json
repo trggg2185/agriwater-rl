@@ -60,7 +60,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -94,7 +95,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -128,7 +130,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -162,7 +165,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -196,7 +200,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -230,7 +235,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -264,7 +270,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -298,7 +305,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -332,7 +340,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -366,7 +375,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -400,7 +410,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -434,7 +445,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -468,7 +480,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -502,7 +515,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -536,7 +550,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -570,7 +585,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -604,7 +620,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -638,7 +655,8 @@
     "R_stress": -100.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": true,
@@ -672,7 +690,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -706,7 +725,8 @@
     "R_stress": -100.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": true,
@@ -740,7 +760,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -774,7 +795,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -808,7 +830,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -842,7 +865,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -876,7 +900,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -910,7 +935,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -944,7 +970,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,
@@ -978,7 +1005,8 @@
     "R_stress": 0.0,
     "R_water": -8.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -1012,7 +1040,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": true,
    "isStressed": false,
@@ -1046,7 +1075,8 @@
     "R_stress": 0.0,
     "R_water": -0.0,
     "R_waste": 0.0,
-    "R_rain": 0.0
+    "R_rain": 0.0,
+    "R_delay": 0.0
    },
    "isIdeal": false,
    "isStressed": false,

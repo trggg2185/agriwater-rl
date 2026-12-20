@@ -16,7 +16,7 @@ môi trường thử nghiệm, reward và demo không học. Chưa triển khai 
 | Phần | Trạng thái | Ghi chú |
 |---|---|---|
 | `config.py` + `tests/test_config.py` | Xong trên `feature/reward-demo` | `load_config` cho 3 tên, giữ `null`, lỗi rõ |
-| `reward.py` + `tests/test_reward.py` | Xong trên `feature/reward-demo` | Năm thành phần, validate, biên float32 |
+| `reward.py` + `tests/test_reward.py` | Xong trên `feature/reward-demo` | Sáu thành phần, validate, biên float32 |
 | `demo.py` + `tests/test_demo.py` | Xong code + unit test | Chờ chốt YAML để chạy 3 scenario thật |
 | `agriwater_env.py`, `weather.py` + `tests/test_environment.py` | Đã merge vào `feature/reward-demo` (PR #1) | Xem `TRUONG_HANDOFF.md` |
 | Dashboard Streamlit + `tests/test_dashboard.py` | Xong trên `feature/reward-demo` | Dùng overlay v0.1; không sửa YAML |
@@ -32,7 +32,7 @@ không coi skipped là nghiệm thu.
 | Người | File phụ trách | Công việc | Tiêu chí hoàn thành |
 |---|---|---|---|
 | Nguyễn Thế Trưởng | `agriwater/environment/agriwater_env.py`, `agriwater/environment/weather.py`, `tests/test_environment.py` | reset/step/render, cân bằng nước, thời tiết ba kịch bản có seed | `check_env` đạt; đúng đơn vị; kiểm thử seed, kết thúc và chuỗi thời tiết độc lập hành động |
-| Nguyễn Minh | `agriwater/config.py`, `agriwater/agents/reward.py`, `agriwater/environment/demo.py`, các test tương ứng | Loader chung, năm thành phần reward, demo hành động cố định/ngẫu nhiên và CSV | Giải chuẩn hóa đúng, tổng reward khớp thành phần, không sửa input; demo chạy được 3 scenario sau tích hợp |
+| Nguyễn Minh | `agriwater/config.py`, `agriwater/agents/reward.py`, `agriwater/environment/demo.py`, các test tương ứng | Loader chung, sáu thành phần reward, demo hành động cố định/ngẫu nhiên và CSV | Giải chuẩn hóa đúng, tổng reward khớp thành phần, không sửa input; demo chạy được 3 scenario sau tích hợp |
 
 Hai người bắt đầu từ cùng commit bộ khung trên `main`, làm riêng trên
 `feature/environment` và `feature/reward-demo`; environment đã merge vào
@@ -47,13 +47,13 @@ trường đã hoàn thành.
       gốc repo, dùng `yaml.safe_load`, kiểm tra top-level mapping.
 - [x] Loader giữ `null` là `None`, không chặn reward vì khóa vật lý còn thiếu.
 - [x] Test loader: tên sai, file thiếu, YAML hỏng, non-mapping, `chdir`, `null`.
-- [x] `calculate_reward` đủ năm khóa, đúng state/next_state, validate shape/dtype/
+- [x] `calculate_reward` đủ sáu khóa, đúng state/next_state, validate shape/dtype/
       miền/action, không sửa input, tổng bằng tổng components.
 - [x] Reward đọc hệ số từ YAML, so sánh ngưỡng bằng `float32`, có test biên và
       ví dụ chuẩn tổng `−150`.
 - [x] Demo `run_episode`, RNG riêng cho action, dừng theo terminated/truncated,
       `finally: close()`, CLI `--scenario/--seed/--action/--output/--force`.
-- [x] CSV đúng schema 15 cột, không ghi đè âm thầm; unit test dùng environment giả.
+- [x] CSV đúng schema 16 cột, không ghi đè âm thầm; unit test dùng environment giả.
 - [x] Dashboard Streamlit: KPI, biểu đồ độ ẩm/nước tưới/mưa/reward, bảng và tải CSV.
 - [x] Overlay v0.1 trong bộ nhớ, không sửa `configs/*.yaml`; test dashboard.
 

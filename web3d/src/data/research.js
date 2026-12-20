@@ -73,21 +73,23 @@ export function validateProfile(profile, meta) {
 }
 
 export function summarize(series, { pumpPowerKw, pumpFlow } = {}) {
-  const totals = { water: 0, reward: 0, ideal: 0, stress: 0, rainPenalty: 0 };
+  const totals = { water: 0, reward: 0, ideal: 0, stress: 0, rainPenalty: 0, delayPenalty: 0 };
   let incompleteRewardParts = false;
   for (const day of series) {
     totals.water += day.waterLiters;
     totals.reward += day.reward;
     totals.ideal += Number(day.isIdeal);
     totals.stress += Number(day.isStressed);
-    const { R_rain } = day.rewardParts ?? {};
-    incompleteRewardParts ||= !Number.isFinite(R_rain);
+    const { R_rain, R_delay } = day.rewardParts ?? {};
+    incompleteRewardParts ||= !Number.isFinite(R_rain) || !Number.isFinite(R_delay);
     totals.rainPenalty += Number(R_rain < 0);
+    totals.delayPenalty += Number(R_delay < 0);
   }
   return {
     ...totals,
     idealRatio: series.length ? totals.ideal / series.length : null,
     rainPenalty: incompleteRewardParts ? null : totals.rainPenalty,
+    delayPenalty: incompleteRewardParts ? null : totals.delayPenalty,
     energy: pumpPowerKw > 0 && pumpFlow > 0 ? pumpPowerKw * totals.water / pumpFlow / 60 : null,
   };
 }

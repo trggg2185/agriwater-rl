@@ -88,7 +88,7 @@ observation nên chưa khẳng định tính Markov đầy đủ; phải xử l�
 ## Minh cần làm tiếp
 
 1. Viết load_config đúng API, không chặn reward bởi null vật lý.
-2. Viết calculate_reward đúng năm thành phần; không đổi observation/action.
+2. Viết calculate_reward đúng sáu thành phần; không đổi observation/action.
 3. Cùng Trưởng chốt giá trị YAML/schema đề xuất. Minh cần đảm bảo cấu hình reward
    cùng phiên bản với dynamics trong suốt episode, không sửa YAML giữa lượt chạy.
 4. Bỏ skip test_gymnasium_contract khi loader/reward/config đã đủ; chạy check_env

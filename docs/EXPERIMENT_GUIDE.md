@@ -72,12 +72,12 @@ Chạy lần lượt `dry`, `stormy`, `random`; với mỗi kịch bản nên ch
 policy ngẫu nhiên và một action cố định. Ghi seed, ngày chạy, số ngày thực tế và
 cấu hình đã dùng. Cây chết sớm không có nghĩa tiết kiệm nước tốt.
 
-CSV có 15 cột theo thứ tự:
+CSV có 16 cột theo thứ tự:
 
 ```text
 day, action, water_used_liters, actual_rain_mm, soil_moisture, reward,
 is_ideal, is_stressed, terminated, truncated,
-R_health, R_stress, R_water, R_waste, R_rain
+R_health, R_stress, R_water, R_waste, R_rain, R_delay
 ```
 
 ## Dashboard minh họa
@@ -89,7 +89,7 @@ python -m streamlit run agriwater/dashboard/app.py
 ```
 
 Dashboard cho chọn `scenario`, seed và policy; hiển thị KPI, độ ẩm, nước tưới, mưa,
-reward tích lũy, năm thành phần reward và cho tải CSV. Không huấn luyện, không sửa
+reward tích lũy, sáu thành phần reward và cho tải CSV. Không huấn luyện, không sửa
 `configs/*.yaml`. Chi tiết ở [DASHBOARD](DASHBOARD.md). Không dùng kết quả dashboard
 để thay thế `check_env`, demo CLI hay nghiệm thu cấu hình thật.
 
@@ -106,12 +106,13 @@ ideal_ratio          = ideal_days / days_survived
 stress_days          = count(soil_moisture < 0.20 or soil_moisture > 0.85)
 overwater_days       = count(R_waste < 0)
 rain_waste_days      = count(R_rain < 0)
+delay_days           = count(R_delay < 0)
 water_saving_pct     = 100 * (baseline_water - agent_water) / baseline_water
                        (chỉ tính khi baseline_water > 0)
 termination_reason   = biological nếu terminated, max_days nếu truncated
 ```
 
-Hai metric `overwater_days` và `rain_waste_days` suy trực tiếp từ reward
+Ba metric `overwater_days`, `rain_waste_days`, `delay_days` suy trực tiếp từ reward
 components trong CSV, không cần đọc lại state. `stress_days` dùng `soil_moisture`
 của record. Nếu cần phân tích sâu hơn, có thể bổ sung `rain_probability` và
 `rain_forecast_mm` vào schema CSV bằng một PR riêng.
@@ -124,7 +125,7 @@ số ngày sống; nếu baseline chết sớm hơn thì phải báo rõ, không
 | Nhóm kiểm tra | Bằng chứng cần có |
 |---|---|
 | Gymnasium | `check_env` và reset/step thật, không mock reward |
-| Reward | Năm thành phần, biên float32, stage next_state, input không đổi |
+| Reward | Sáu thành phần, biên float32, stage next_state, input không đổi |
 | Vật lý | Một bước tính tay khớp code, cùng đơn vị |
 | Weather | Seed tái lập, thời tiết không phụ thuộc action |
 | Kết thúc | terminated/truncated riêng, không step sau kết thúc |

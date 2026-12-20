@@ -26,8 +26,9 @@ RECORD_COLUMNS = [
     "R_water",
     "R_waste",
     "R_rain",
+    "R_delay",
 ]
-_REWARD_KEYS = [column for column in RECORD_COLUMNS if column.startswith("R_")]
+_REWARD_KEYS = RECORD_COLUMNS[-6:]
 _SCENARIOS = ("dry", "stormy", "random")
 
 

@@ -1,4 +1,4 @@
-"""Reward contract: five components, boundaries, validation and configuration."""
+"""Reward contract: six components, boundaries, validation and configuration."""
 
 import copy
 
@@ -15,6 +15,7 @@ COMPONENT_KEYS = {
     "R_water",
     "R_waste",
     "R_rain",
+    "R_delay",
 }
 
 
@@ -53,6 +54,7 @@ def test_ideal_without_irrigation() -> None:
         "R_water": 0.0,
         "R_waste": 0.0,
         "R_rain": 0.0,
+        "R_delay": 0.0,
     }
 
 
@@ -71,8 +73,9 @@ def test_documented_full_example() -> None:
         "R_water": -4.0,
         "R_waste": -20.0,
         "R_rain": -10.0,
+        "R_delay": -16.0,
     }
-    assert total == -134.0
+    assert total == -150.0
 
 
 @pytest.mark.parametrize(
@@ -187,17 +190,25 @@ def test_rain_penalty_needs_probability_and_amount(
     assert parts["R_rain"] == expected
 
 
-def test_reward_independent_of_previous_irrigation() -> None:
-    next_state = observation(moisture=0.50)
-    dry_soil = observation(moisture=0.30)
-    recently_watered = observation(moisture=0.30, previous_liters=15.0)
-    assert calculate_reward(recently_watered, 3, next_state) == calculate_reward(
-        dry_soil, 3, next_state
-    )
+@pytest.mark.parametrize(
+    ("previous_liters", "action", "expected"),
+    [
+        (12.4, 3, 0.0),
+        (12.5, 0, 0.0),
+        (12.5, 3, -24.0),
+        (25.0, 5, -40.0),
+    ],
+)
+def test_delay_penalty_uses_previous_irrigation(
+    previous_liters: float, action: int, expected: float
+) -> None:
+    state = observation(moisture=0.30, previous_liters=previous_liters)
+    _, parts = calculate_reward(state, action, state.copy())
+    assert parts["R_delay"] == expected
 
 
 @pytest.mark.parametrize("action", list(range(6)))
-def test_always_returns_all_five_keys_as_floats(action: int) -> None:
+def test_always_returns_all_six_keys_as_floats(action: int) -> None:
     state = observation()
     total, parts = calculate_reward(state, action, state.copy())
     assert set(parts) == COMPONENT_KEYS

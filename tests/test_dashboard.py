@@ -125,6 +125,7 @@ def test_metrics_match_records() -> None:
     assert metrics["stress_days"] == sum(bool(record["is_stressed"]) for record in records)
     assert metrics["overwater_days"] == sum(record["R_waste"] < 0 for record in records)
     assert metrics["rain_waste_days"] == sum(record["R_rain"] < 0 for record in records)
+    assert metrics["delay_days"] == sum(record["R_delay"] < 0 for record in records)
     assert metrics["termination_reason"] in {"sinh học", "hết số ngày", "chưa kết thúc"}
 
 

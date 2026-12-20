@@ -77,7 +77,7 @@ main.py         (file có sẵn được giữ nguyên, không phải entry poin
 ```
 
 Đã có spaces, kiểm tra tham số khởi tạo, BaseAgent trừu tượng, loader cấu hình,
-reward năm thành phần, demo không học và environment/weather. `config.py`,
+reward sáu thành phần, demo không học và environment/weather. `config.py`,
 `reward.py`, `demo.py`, `agriwater_env.py` và `weather.py` cùng test tương ứng đã
 có trên `feature/reward-demo` (environment merge từ `feature/environment`).
 API dùng Baseline theo ngưỡng độ ẩm và phục vụ huấn luyện, thử nghiệm với Q-Learning và DQN.
@@ -140,7 +140,7 @@ agriwater đều được kiểm tra.
 
 Không truyền --action thì chọn ngẫu nhiên; --action 0..5 giữ mức tưới 0/5/10/15/20/25 L. Đây là kiểm tra môi trường, không học. CSV đã tồn tại thì chọn tên mới hoặc thêm --force khi chủ động ghi đè. Thư mục cha tự được tạo.
 
-CSV có 15 cột: ngày, action, nước tưới, mưa, độ ẩm sau bước, reward, is_ideal/is_stressed, terminated/truncated và năm reward components. Cây chết sớm không thể coi là tiết kiệm nước tốt.
+CSV có 16 cột: ngày, action, nước tưới, mưa, độ ẩm sau bước, reward, is_ideal/is_stressed, terminated/truncated và sáu reward components. Cây chết sớm không thể coi là tiết kiệm nước tốt.
 
 ## Kiểm tra
 
@@ -174,9 +174,9 @@ main.py không phải entry point; Prompt.md là yêu cầu bootstrap lịch s�
 
 Thông số demo trong YAML là giả định chưa hiệu chuẩn, không phải FAO-56 hoặc dữ liệu thực địa. Báo cáo DOCX còn một số chỗ chưa nhất quán (phút/ngày, ví dụ Q-table, Markov); file BAO_CAO_MOI_TRUONG giải thích lựa chọn triển khai. Không tự thêm chiều observation hoặc khẳng định hiệu quả RL.
 
-`--output` không ghi đè file cũ; thêm `--force` nếu muốn thay. CSV có 15 cột:
+`--output` không ghi đè file cũ; thêm `--force` nếu muốn thay. CSV có 16 cột:
 `day`, `action`, `water_used_liters`, `actual_rain_mm`, `soil_moisture`, `reward`,
-`is_ideal`, `is_stressed`, `terminated`, `truncated` và năm cột reward.
+`is_ideal`, `is_stressed`, `terminated`, `truncated` và sáu cột reward.
 CLI đọc cấu hình vật lý và thời tiết từ YAML.
 
 ### Dashboard minh họa

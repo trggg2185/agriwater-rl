@@ -12,9 +12,11 @@ reward:
   water_per_action: -2
   waste_per_action: -10
   rain_per_action: -5
+  delay_per_action: -8
   waste_moisture: 0.60
   rain_probability: 0.70
   rain_forecast_mm: 15
+  previous_irrigation_liters: 12.5
 # Demo assumptions, NOT calibrated agricultural/FAO-56 data.
 water_balance:
   plot_area_m2: 1.0 # m2; can de quy doi 1 mm mua = 1 lit/m2

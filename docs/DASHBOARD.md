@@ -83,8 +83,8 @@ python -m streamlit run agriwater/dashboard/app.py --server.headless true
 - Thẻ KPI: số ngày chạy, tổng nước tưới, tổng reward, tỷ lệ ngày lý tưởng, ngày stress.
 - Biểu đồ độ ẩm đất kèm dải lý tưởng đổi theo giai đoạn sinh trưởng.
 - Biểu đồ nước tưới (L) và mưa thực (mm).
-- Reward tích lũy và phân rã năm thành phần reward.
-- Bảng 15 cột theo ngày và nút tải CSV.
+- Reward tích lũy và phân rã sáu thành phần reward.
+- Bảng 16 cột theo ngày và nút tải CSV.
 - Xem dự báo trước hành động và cân bằng nước của bước vừa chạy.
 
 ### Nguồn cấu hình
