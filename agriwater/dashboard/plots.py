@@ -42,7 +42,6 @@ def compute_metrics(frame: pd.DataFrame) -> dict[str, Any]:
             "stress_days": 0,
             "overwater_days": 0,
             "rain_waste_days": 0,
-            "delay_days": 0,
             "termination_reason": "chưa chạy",
         }
     last = frame.iloc[-1]
@@ -62,7 +61,6 @@ def compute_metrics(frame: pd.DataFrame) -> dict[str, Any]:
         "stress_days": int(frame["is_stressed"].sum()),
         "overwater_days": int((frame["R_waste"] < 0).sum()),
         "rain_waste_days": int((frame["R_rain"] < 0).sum()),
-        "delay_days": int((frame["R_delay"] < 0).sum()),
         "termination_reason": reason,
     }
 
@@ -73,7 +71,7 @@ def cumulative_reward(frame: pd.DataFrame) -> pd.Series:
 
 
 def component_totals(frame: pd.DataFrame) -> dict[str, float]:
-    """Sum each of the six reward components over the episode."""
+    """Sum each of the five reward components over the episode."""
     return {key: float(frame[key].sum()) for key in REWARD_KEYS}
 
 

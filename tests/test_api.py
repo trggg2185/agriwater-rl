@@ -78,7 +78,6 @@ def test_step_maps_action_to_liters_and_advances_day() -> None:
         "R_water",
         "R_waste",
         "R_rain",
-        "R_delay",
     }
 
 

@@ -61,7 +61,7 @@ Discrete(6): action 0..5 ánh xạ [0,5,10,15,20,25] L. Từ chối bool, float 
 
 Info chứa day, water_used_liters, actual_rain_mm, soil_moisture, is_ideal, is_stressed, reward_components. Nước/mưa là của bước vừa thực hiện, không phải tổng tích lũy. Reset: day=0, nước/mưa=0, reward_components={}.
 
-Sau step, water_balance chứa before_liters, irrigation_liters, rain_liters, evapotranspiration_liters, drainage_liters, after_liters. Reward components có đủ sáu khóa dưới đây. Không dùng private state trong demo/agent.
+Sau step, water_balance chứa before_liters, irrigation_liters, rain_liters, evapotranspiration_liters, drainage_liters, after_liters. Reward components có đủ năm khóa dưới đây. Không dùng private state trong demo/agent.
 
 ## Weather và tái lập
 
@@ -82,9 +82,8 @@ Chuỗi được tạo trước, độc lập action; demo dùng RNG hành độ
 | R_water | −2×action |
 | R_waste | −10×action nếu current moisture ≥0,60 |
 | R_rain | −5×action nếu current p≥0,70 và forecast≥15 mm |
-| R_delay | −8×action nếu current last_irrigation≥12,5 L |
 
-Vùng lý tưởng theo next_stage: stage 2 là [0,50;0,75], còn lại [0,40;0,70], bao gồm biên. Không thỏa thì 0; action=0 thì phạt tưới=0. So sánh ngưỡng theo float32, không epsilon rộng. Tổng bằng tổng sáu thành phần, không sửa arrays đầu vào.
+Vùng lý tưởng theo next_stage: stage 2 là [0,50;0,75], còn lại [0,40;0,70], bao gồm biên. Không thỏa thì 0; action=0 thì phạt tưới=0. So sánh ngưỡng theo float32, không epsilon rộng. Tổng bằng tổng năm thành phần, không sửa arrays đầu vào.
 
 ## Dynamics và đơn vị
 

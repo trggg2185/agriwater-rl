@@ -24,7 +24,7 @@ Mở http://localhost:8501 và giữ terminal đang chạy.
 1. Thanh bên: chọn kịch bản, seed, số ngày, mã cây, giai đoạn và độ ẩm đầu.
 2. Bấm **Khởi tạo / Làm lại** để áp dụng; thay thông số chưa bấm nút không đổi lượt chạy.
 3. Chọn lượng tưới 0–25 L, bấm **Chạy một ngày** để trình bày một transition.
-4. Xem biểu đồ, dự báo, sáu thành phần reward và cân bằng nước của bước vừa chạy.
+4. Xem biểu đồ, dự báo, năm thành phần reward và cân bằng nước của bước vừa chạy.
 5. Chọn chạy hết với mức tưới cố định hoặc ngẫu nhiên. Khi kết thúc, các nút chạy
    bị khóa và màn hình giải thích nguyên nhân dừng.
 6. **Tải lịch sử CSV** trước khi khởi tạo lại để giữ dữ liệu. Mỗi phiên trình duyệt
@@ -76,7 +76,7 @@ tự tạo thư mục cha. File tồn tại thì dừng, chỉ dùng --force khi
 
 Mở CSV bằng Excel hoặc lệnh `Import-Csv results/presentation-dry.csv`.
 Mỗi dòng là một ngày đã thực hiện, gồm action, nước, mưa, độ ẩm sau bước, reward,
-sáu thành phần, is_ideal/is_stressed và terminated/truncated. Không phải Q-table.
+năm thành phần, is_ideal/is_stressed và terminated/truncated. Không phải Q-table.
 
 ## 3. Kết quả đã chạy để đối chiếu
 
@@ -135,7 +135,7 @@ với lít hoặc độ ẩm. Một mm mưa trên một m² bằng một lít.
 
 **Ví dụ một bước:** crop=0, stage=0, moisture=0,50; T=15°C, không mưa, action=2.
 W_before=50 L; I=10×0,85=8,5 L; ET=3×0,9×0,7=1,89 L; không tiêu thoát.
-W_after=56,61 L → độ ẩm 0,5661. Reward khi không có dự báo mưa/tưới trước lớn:
+W_after=56,61 L → độ ẩm 0,5661. Reward khi không có dự báo mưa lớn:
 +10 health −4 water = **+6**. Đây là ví dụ với dữ liệu weather truyền vào để kiểm tra.
 
 ## 5. Minh trình bày gì (khoảng 4 phút)
@@ -147,8 +147,8 @@ Mở config.py: chỉ nhận environment/scenarios/training, đọc safe_load t�
 repo, báo lỗi YAML/file/mapping. Mỗi consumer kiểm tra phần cấu hình mình cần.
 
 Mở agents/reward.py: reward thuộc môi trường, không phải thuật toán học. Health và
-stress dùng next_state; waste/rain/delay dùng state trước tưới. Đọc giai đoạn mới
-bằng giải mã /3. Trả tổng và đủ sáu khóa, kể cả khi giá trị bằng 0.
+stress dùng next_state; waste/rain dùng state trước tưới. Đọc giai đoạn mới
+bằng giải mã /3. Trả tổng và đủ năm khóa, kể cả khi giá trị bằng 0.
 
 | Thành phần | Giá trị/điều kiện |
 |---|---|
@@ -157,12 +157,11 @@ bằng giải mã /3. Trả tổng và đủ sáu khóa, kể cả khi giá tr�
 | R_water | −2×action |
 | R_waste | −10×action nếu moisture cũ ≥0,60 |
 | R_rain | −5×action nếu p≥0,70 và forecast≥15 mm |
-| R_delay | −8×action nếu bước trước tưới ≥12,5 L |
 
 Vùng lý tưởng stage=2 là [0,50;0,75], stage khác [0,40;0,70], bao gồm biên.
-Action=0 làm các phạt tưới bằng 0. Tổng là tổng sáu thành phần, không phải xác suất.
-Ví dụ tất cả penalty: state moisture=0,60, p=0,70, forecast=15 mm, last=12,5 L;
-action=2, next moisture=0,90 → 0−100−4−20−10−16=**−150**.
+Action=0 làm các phạt tưới bằng 0. Tổng là tổng năm thành phần, không phải xác suất.
+Ví dụ tất cả penalty: state moisture=0,60, p=0,70, forecast=15 mm.
+Với action=2 và next moisture=0,90 → 0−100−4−20−10=**−134**.
 
 Giải thích sửa lỗi merge: không chấp nhận mã chuẩn hóa 0,5 là stage hợp lệ rồi
 âm thầm làm tròn; chỉ nhận biểu diễn float32 của 0,1/3,2/3,1. Environment truyền

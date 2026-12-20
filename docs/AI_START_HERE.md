@@ -37,7 +37,7 @@ phần Trưởng.
 |---|---|---|
 | AgriWaterEnv | `reset`/`step`/`render`, cân bằng nước, đã merge | Chốt YAML vật lý |
 | weather.py | Ba kịch bản, RNG riêng, đã merge | Chốt phân phối weather |
-| reward.py | Sáu thành phần, validation, test biên | Chạy tích hợp với environment thật |
+| reward.py | Năm thành phần, validation, test biên | Chạy tích hợp với environment thật |
 | config.py | `load_config` cho 3 tên, giữ `null`, test lỗi | Không còn |
 | demo.py | `run_episode`, CLI, CSV, `--force` | Chạy CLI thật sau khi chốt YAML |
 | dashboard/ | Streamlit: KPI, biểu đồ, CSV; overlay v0.1 | Không huấn luyện; chờ YAML để bỏ overlay |

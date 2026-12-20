@@ -42,17 +42,17 @@ NumPy và cấu hình chung, không cần PyTorch hay instance AgriWaterEnv.
 Kiểm tra observation đúng shape/dtype/miền hữu hạn và mã cây/giai đoạn, action
 nguyên 0..5; bool không phải action hợp lệ. Không sửa array đầu vào.
 
-Dùng next_state cho health/stress, state cho waste/rain/delay. Giai đoạn của
-next_state giải mã bằng làm tròn nhân 3. Forecast chuẩn hóa nhân 50, lần tưới trước
-nhân 25. So sánh ngưỡng phải xử lý biểu diễn float32 nhất quán, không dùng epsilon
-rộng làm biến đổi ý nghĩa điều kiện. Luôn trả đủ sáu khóa, kể cả thành phần bằng 0.
+Dùng next_state cho health/stress, state cho waste/rain. Giai đoạn của
+next_state giải mã bằng làm tròn nhân 3. Đổi dự báo mưa sang mm bằng cách nhân giá trị chuẩn hóa
+với 50. So sánh ngưỡng phải xử lý biểu diễn float32 nhất quán, không dùng epsilon
+rộng làm biến đổi ý nghĩa điều kiện. Luôn trả đủ năm khóa, kể cả thành phần bằng 0.
 
 Ví dụ test chuẩn (các giá trị ghi bằng đơn vị thực, phải chuẩn hóa trước gọi):
 
 | Dữ liệu | Kết quả cần có |
 |---|---|
-| action=0, next stage=0, next moisture=0,50 | tổng +10, năm phạt bằng 0 |
-| moisture=0,60; p=0,70; forecast=15 mm; last=12,5 L; action=2; next moisture=0,90 | health=0, stress=−100, water=−4, waste=−20, rain=−10, delay=−16; tổng −150 |
+| action=0, next stage=0, next moisture=0,50 | tổng +10, các khoản phạt bằng 0 |
+| moisture=0,60; p=0,70; forecast=15 mm; action=2; next moisture=0,90 | health=0, stress=−100, water=−4, waste=−20, rain=−10; tổng −134 |
 | next stage=2, next moisture=0,40 | health=0 |
 | next stage=2, next moisture=0,50 hoặc 0,75 | health=+10 |
 | next moisture=0,20 hoặc 0,85 | stress=0 |
@@ -73,7 +73,7 @@ CLI đã triển khai: --scenario dry|stormy|random, --seed số nguyên,
 Không ghi đè CSV cũ âm thầm; thiếu --force thì báo lỗi rõ.
 
 Mỗi record gồm day, action, water_used_liters, actual_rain_mm, soil_moisture,
-reward, is_ideal, is_stressed, terminated, truncated và đủ sáu reward components
+reward, is_ideal, is_stressed, terminated, truncated và đủ năm reward components
 (làm phẳng thành cột CSV). Có thể thêm stage nếu cần, phải ghi schema trong guide.
 In số ngày thực chạy, tổng nước/reward và nhãn “demo không học”.
 

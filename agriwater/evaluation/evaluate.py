@@ -118,8 +118,7 @@ def main(argv: list[str] | None = None) -> None:
             f"surv={survival_pct:5.1f}% | "
             f"ideal={summary['ideal_ratio']['mean'] * 100:5.1f}% | "
             f"stress={summary['stress_days']['mean']:4.2f} | "
-            f"rain_waste={summary['rain_waste_days']['mean']:4.2f} | "
-            f"delay={summary['delay_days']['mean']:4.2f}"
+            f"rain_waste={summary['rain_waste_days']['mean']:4.2f}"
         )
 
     if args.output is not None:

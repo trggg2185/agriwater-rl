@@ -36,38 +36,35 @@ def test_calculate_metrics_and_summary() -> None:
             "is_stressed": False,
             "R_waste": 0.0,
             "R_rain": 0.0,
-            "R_delay": 0.0,
             "terminated": False,
             "truncated": False,
         },
         {
             "water_used_liters": 20.0,
-            "reward": -150.0,
+            "reward": -168.0,
             "is_ideal": False,
             "is_stressed": True,
             "R_waste": -40.0,
             "R_rain": -20.0,
-            "R_delay": -32.0,
             "terminated": True,
             "truncated": False,
         },
     ]
     m = calculate_metrics(transitions, baseline_water=60.0)
     assert m["total_water_liters"] == 30.0
-    assert m["total_reward"] == -144.0
+    assert m["total_reward"] == -162.0
     assert m["days_survived"] == 2.0
     assert m["ideal_days"] == 1.0
     assert m["ideal_ratio"] == pytest.approx(0.5)
     assert m["stress_days"] == 1.0
     assert m["overwater_days"] == 1.0
     assert m["rain_waste_days"] == 1.0
-    assert m["delay_days"] == 1.0
     assert m["terminated"] == 1.0
     assert m["truncated"] == 0.0
     assert m["water_saving_pct"] == pytest.approx(50.0)
 
     summary = summarize_episodes([m, m])
-    assert summary["total_reward"]["mean"] == pytest.approx(-144.0)
+    assert summary["total_reward"]["mean"] == pytest.approx(-162.0)
     assert summary["total_reward"]["std"] == pytest.approx(0.0)
 
     with pytest.raises(ValueError, match="empty"):

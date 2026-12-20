@@ -21,14 +21,13 @@ const STAGE_TINT = ['#a8d18a', '#5f9a3f', '#d0a52e', '#a9781f'];
 
 const COLUMNS = ['Ngày', 'Tưới', 'Độ ẩm', 'Giai đoạn', 'Thưởng'];
 
-/** Nhãn tiếng Việt cho 6 thành phần điểm của `agriwater/agents/reward.py`. */
+/** Nhãn tiếng Việt cho 5 thành phần điểm của `agriwater/agents/reward.py`. */
 const REWARD_PARTS = [
   { key: 'R_health', label: 'Vùng lý tưởng' },
   { key: 'R_stress', label: 'Căng thẳng' },
   { key: 'R_water', label: 'Nước đã dùng' },
   { key: 'R_waste', label: 'Tưới lãng phí' },
   { key: 'R_rain', label: 'Tưới khi sắp mưa' },
-  { key: 'R_delay', label: 'Tưới dồn dập' },
 ];
 
 /** Bộ lọc chỉ là cách nhìn dữ liệu, không đổi dữ liệu. */

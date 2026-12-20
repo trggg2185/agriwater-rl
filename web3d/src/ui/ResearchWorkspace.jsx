@@ -12,7 +12,6 @@ const summaryRows = [
   ['idealRatio', 'Thời gian có độ ẩm lý tưởng', '%', 1],
   ['stress', 'Bước cây bị stress', '', 0],
   ['rainPenalty', 'Lần tưới khi dự báo mưa lớn', '', 0],
-  ['delayPenalty', 'Lần tưới dồn dập', '', 0],
   ['reward', 'Phần thưởng tích lũy', '', 1],
 ];
 

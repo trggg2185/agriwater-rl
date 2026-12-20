@@ -58,7 +58,6 @@ def test_build_session_runs_real_dqn_random_and_fixed(tmp_path: Path) -> None:
             "R_water",
             "R_waste",
             "R_rain",
-            "R_delay",
         }
         assert first["day"] == 1
         assert 0 <= first["action"] <= 5
